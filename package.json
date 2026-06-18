@@ -1,9 +1,11 @@
 {
   "name": "mindtt",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "check": "node src/engine/__checks__/physics.checks.js"
   },
   "dependencies": {
     "playwright": "^1.60.0",
