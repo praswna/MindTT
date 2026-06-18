@@ -3,8 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches:
-      - main
-      - claude/ping-pong-redesign-vsu8z3
+      - master
   workflow_dispatch:
 
 permissions:
