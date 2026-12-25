@@ -69,10 +69,9 @@ function updateReceive() {
     a: r.inc.pts.slice(0, r.ic + 1), b: r.out.pts, n: r.n, swing: r.swing, hitP: r.ball.p,
     tracks: [
       { pts: r.inc.pts.slice(0, r.ic + 1), color: colorOf(r.ball), on: true, marks: r.inc.events.filter((e) => e.type === 'bounce' && e.i <= r.ic).map((e) => e.p) },
-      { pts: r.out.pts, color: COLORS[outB.kind], on: true, label: st.name, id: S.stroke, at: (q.land ?? r.out.events[0]).p, marks: r.out.events.filter((e) => e.type === 'bounce').map((e) => e.p) },
+      { pts: r.out.pts, color: COLORS[outB.kind], on: true, marks: r.out.events.filter((e) => e.type === 'bounce').map((e) => e.p) },
     ],
   };
-  const plain = !S.tilt && opt.read === S.serve;
   const good = q.ok && !(q.high) && !(S.stroke === 'stop' && !q.short);
   const why = reason(r, receive(opt.read, S.length, S.stroke).ball);
   const face = Math.round(r.pitch);
@@ -86,16 +85,11 @@ function updateReceive() {
     <p>${st.what}</p><p><b>${st.key}</b></p>`;
   drawStrokes();
 
-  // 나머지 기술은 화면을 막지 않게 하나씩 계산해 겹쳐 그린다
-  const id = ++job, rest = plain ? available().filter((k) => k !== S.stroke) : [];
+  // 각도 여유 막대는 화면을 막지 않게 하나씩 계산한다
+  const id = ++job;
   const key = `${S.serve}/${S.length}`;
   if (S.fitKey !== key) { S.fits = {}; S.fitKey = key; drawStrokes(); }
   const queue = available().filter((k) => !S.fits[k]).map((k) => () => { S.fits[k] = margin(S.serve, S.length, k); drawStrokes(); });
-  for (const k of rest) queue.unshift(() => {
-    const o = receive(S.serve, S.length, k);
-    clip.tracks.push({ pts: o.out.pts.slice(0, (o.out.events[1]?.i ?? 9999) + 1), color: colorOf(o.out.pts[0]), label: STROKES[k].name, id: k, at: o.out.events[0].p });
-    view3d.setTracks(clip.tracks);
-  });
   const run = () => { if (id !== job || S.tab !== 'receive') return; queue.shift()?.(); if (queue.length) setTimeout(run, 16); };
   setTimeout(run, 30);
 }
@@ -155,7 +149,7 @@ function draw(turn) {
 
 function start(saved) {
   for (const k of Object.keys(S)) if (saved && k in saved) S[k] = saved[k];
-  view3d = createScene($('gl'), $('labels'), (id) => set(S.tab === 'receive' ? { stroke: id } : { kind: id }));
+  view3d = createScene($('gl'), $('labels'), (id) => set({ kind: id }));
   document.querySelector('nav').onclick = (e) => { const k = e.target.dataset.tab; if (k) set({ tab: k }); };
   $('strokes').onclick = (e) => { const b = e.target.closest('button'); if (b) { const k = b.dataset.k; set({ stroke: k }); $('strokes').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); } };
   $('views').onclick = (e) => { const k = e.target.dataset.view; if (k) { S.view = k; view3d.setView(k); update(false); } };
