@@ -165,7 +165,7 @@ export function createScene(canvas, labelBox, onPick) {
     gl.clearDepth(); gl.render(inset, icam);
 
     const put = labels.map((l) => { tmp.copy(l.p).project(cam); return { l, x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h }; }).sort((a, b) => a.y - b.y);
-    const done = [];
+    const done = [120, 142].map((y) => ({ x: w - 124, y, w: 124 })); // 회전 표시 자리는 비워 둔다
     for (const o of put) {
       let x = Math.min(Math.max(o.x + 8, 4), w - o.l.w - 4), y = Math.max(o.y - 26, 52);
       for (const d of done) if (Math.abs(d.y - y) < 23 && x < d.x + d.w + 3 && d.x < x + o.l.w + 3) y = d.y + 23;
