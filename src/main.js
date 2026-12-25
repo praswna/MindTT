@@ -10,14 +10,14 @@ const LAB_TEXT = {
     top: ['앞으로 뻗는다', '바운드하면서 앞으로 밀려 나간다. 생각보다 빨리 오니 라켓을 덮고 일찍 맞힌다.'],
     none: ['그대로 튄다', '마찰 때문에 조금 느려질 뿐, 들어온 방향 그대로 나간다.'],
     back: ['멈칫한다', '바운드 뒤 앞으로 오는 힘이 죽는다. 공이 안 오므로 발을 넣어 다가간다.'],
-    side: ['튀는 방향은 그대로, 공중에서 휜다', '팽이처럼 도는 회전은 테이블과 마찰이 거의 없다. 대신 날아가는 동안 옆으로 휜다.'],
+    side: ['튀는 방향은 그대로, 공중에서 휜다', '팽이처럼 도는 회전은 테이블과 마찰이 거의 없다. 대신 날아가는 동안 휜다. 오른손 상대의 일반 횡회전 서브는 내 왼쪽(백핸드 쪽)으로 휜다.'],
     drill: ['옆으로 꺾인다', '총알처럼 도는 회전은 공중에서는 거의 안 휘다가, 바운드하는 순간 옆으로 꺾인다.'],
   },
   racket: {
     top: ['위로 튀어 오른다', '그대로 대면 높이 뜨거나 넘어간다. 라켓을 덮어서 눌러 준다.'],
     none: ['맞은 방향 그대로', '라켓이 향한 곳으로 간다. 회전이 있다고 착각하고 면을 바꾸면 실수한다.'],
     back: ['아래로 떨어진다', '그대로 대면 네트에 걸린다. 라켓을 열거나 위로 긁어 올린다.'],
-    side: ['왼쪽으로 튄다', '이 공은 내 왼쪽으로 튀므로 라켓을 오른쪽으로 돌려 맞춘다. 반대 회전이면 반대로 튄다.'],
+    side: ['오른쪽으로 튄다', '오른손 상대의 일반 횡회전 서브다. 내 오른쪽으로 튀므로 라켓을 왼쪽(상대 포핸드 쪽)으로 돌려 맞춘다. 반대 회전이면 반대로 튄다.'],
     drill: ['거의 영향이 없다', '세운 라켓에서는 제자리에서 도는 셈이다. 테이블에서 꺾일 때와 정반대다.'],
   },
 };
@@ -66,7 +66,7 @@ function updateReceive() {
   const r = receive(S.serve, S.length, S.stroke, opt), st = STROKES[S.stroke], q = r.result;
   const inB = describe(r.ball), outB = describe(r.out.pts[0]);
   clip = {
-    a: r.inc.pts.slice(0, r.ic + 1), b: r.out.pts, n: r.n, swing: r.swing, hitP: r.ball.p,
+    a: r.inc.pts.slice(0, r.ic + 1), b: r.out.pts, n: r.n, hand: st.hand, swing: r.swing, hitP: r.ball.p,
     tracks: [
       { pts: r.inc.pts.slice(0, r.ic + 1), color: colorOf(r.ball), on: true, marks: r.inc.events.filter((e) => e.type === 'bounce' && e.i <= r.ic).map((e) => e.p) },
       { pts: r.out.pts, color: COLORS[outB.kind], on: true, marks: r.out.events.filter((e) => e.type === 'bounce').map((e) => e.p) },
@@ -77,11 +77,12 @@ function updateReceive() {
   const face = Math.round(r.pitch);
   $('result').innerHTML = `<h3 class="${good ? '' : 'bad'}">${good ? st.name + ' 성공' : q.ok ? '들어갔지만 위험' : q.text}</h3>
     ${why.map((x) => `<p>${x}</p>`).join('')}
-    <dl><div><dt>받는 순간의 공</dt><dd>${inB.name} ${rpm(inB.total)} rpm</dd></div>
+    <dl><div><dt>치는 면</dt><dd>${st.hand === 'F' ? '포핸드' : '백핸드'}</dd></div>
+    <div><dt>받는 순간의 공</dt><dd>${inB.name} ${rpm(inB.total)} rpm</dd></div>
     <div><dt>내가 보낸 공</dt><dd>${outB.name} ${rpm(outB.total)} rpm</dd></div>
     <div><dt>라켓 면</dt><dd>${Math.abs(face) < 3 ? '거의 수직' : `${Math.abs(face)}° ${face > 0 ? '열기' : '덮기'}`}</dd></div>
     <div><dt>보낸 공 속도</dt><dd>${Math.round(outB.kmh)} km/h</dd></div>
-    ${q.ok ? `<div><dt>네트 위 높이</dt><dd>${cm(q.cross)} cm</dd></div><div><dt>길이</dt><dd>${q.short ? '짧음, 두 번 튐' : '김, 한 번 튐'}</dd></div>` : ''}</dl>
+    ${q.ok ? `<div><dt>네트 위 높이</dt><dd>${cm(q.cross)} cm</dd></div><div><dt>길이</dt><dd>${q.short ? '짧음, 두 번 튐' : '김, 한 번 튐'}</dd></div><div><dt>코스</dt><dd>${Math.abs(q.land.p[0]) < 0.15 ? '가운데' : q.land.p[0] < 0 ? '상대 포핸드' : '상대 백핸드'}</dd></div>` : ''}</dl>
     <p>${st.what}</p><p><b>${st.key}</b></p>`;
   drawStrokes();
 
@@ -99,7 +100,7 @@ function updateLab() {
   const all = Object.keys(LAB).map((k) => [k, lab(S.surface, k, S.rpm)]);
   const cur = all.find(([k]) => k === S.kind)[1];
   clip = {
-    a: cur.before, b: cur.out.pts, n: cur.n, swing: [0, 0, 0], hitP: cur.hit.p, noRacket: S.surface === 'table',
+    a: cur.before, b: cur.out.pts, n: cur.n, hand: 'B', swing: [0, 0, 0], hitP: cur.hit.p, noRacket: S.surface === 'table',
     tracks: all.flatMap(([k, r]) => [
       ...(k === S.kind ? [{ pts: r.before, color: COLORS[k], on: true }] : []),
       { pts: r.out.pts, color: COLORS[k], on: k === S.kind, label: LAB[k].name, id: k, at: r.out.pts[Math.min(r.out.pts.length - 1, S.surface === 'table' ? 420 : 170)].p },
@@ -140,7 +141,7 @@ function draw(turn) {
   const kind = d.kind;
   view3d.setBall(b, turn, COLORS[kind]);
   const tau = 0.06, move = tau * Math.tanh((t - na) / 1000 / tau);
-  view3d.setRacket(add(clip.hitP, scale(clip.swing, move)), clip.n, !clip.noRacket && t > na - 260);
+  view3d.setRacket(add(clip.hitP, scale(clip.swing, move)), clip.n, clip.hand, !clip.noRacket && t > na - 260);
   $('spin-name').textContent = d.name; $('spin-name').style.color = COLORS[kind];
   $('spin-rpm').textContent = `${rpm(d.total)} rpm`;
   $('scrub').value = (t / total) * 1000;

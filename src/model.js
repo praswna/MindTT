@@ -3,17 +3,20 @@ import { simulate, step, hitRacket, faceNormal, minimize, bounceTable, add, scal
 
 const D = Math.PI / 180;
 
+// 둘 다 오른손잡이. 상대는 나를 마주 보므로 상대 포핸드는 x<0(내 왼쪽), 백핸드는 x>0 이다.
+// 서브는 상대 백핸드 코너에서 넣는 포핸드 횡회전 서브. 라켓이 상대의 오른쪽에서 왼쪽으로 지나가
+// 공은 내 왼쪽(백핸드 쪽)으로 휘고, 라켓에 그냥 대면 내 오른쪽으로 튄다.
 // spin = 상대 라켓을 떠날 때 [상회전+, 횡, 드릴] rpm
 export const SERVES = {
   back: { name: '하회전', spin: [-3000, 0, 0] },
-  sideback: { name: '횡하회전', spin: [-2100, 2100, -600] },
+  sideback: { name: '횡하회전', spin: [-2100, -2100, 600] },
   knuckle: { name: '너클', spin: [-900, 0, 0] },
-  sidetop: { name: '횡상회전', spin: [1500, 2100, -600] },
+  sidetop: { name: '횡상회전', spin: [1500, -2100, 600] },
   top: { name: '상회전', spin: [2400, 0, 0] },
 };
 const LENGTH = {
-  short: { from: [-0.25, 0.16, -1.45], b1: -0.62, b2: [0.05, 0.5] },
-  long: { from: [-0.25, 0.16, -1.5], b1: -1.0, b2: [0.05, 1.08] },
+  short: { from: [0.4, 0.16, -1.45], b1: -0.62, b2: [0.05, 0.5] },
+  long: { from: [0.4, 0.16, -1.5], b1: -1.0, b2: [0.05, 1.08] },
 };
 
 const cache = new Map();
@@ -42,50 +45,51 @@ export const serve = (id, length) => memo(`s/${id}/${length}`, () => {
 });
 
 // at: 바운드(0)~정점(1) 기준 타구 시점. target: 노리는 낙하점 [x, z].
-// swing: [속도 m/s, 위쪽 각도°, 옆쪽 각도°], clear: 네트 위 여유(m)
+// hand: 오른손잡이가 가운데로 온 공을 받는 면 (B 백핸드, F 포핸드).
+// swing: [속도 m/s, 위쪽 각도°, 왼쪽 각도°], clear: 네트 위 여유(m)
 export const STROKES = {
   stop: {
-    name: '스톱', at: 0.5, target: [0.05, -0.36], clear: 0.05, swing: [0.5, -15, 0], len: ['short'],
+    name: '스톱', hand: 'B', at: 0.5, target: [0.05, -0.36], clear: 0.05, swing: [0.5, -15, 0], len: ['short'],
     what: '바운드 직후 힘을 빼고 받아, 상대 테이블에서 두 번 튈 만큼 짧게 놓는다.',
     key: '밀지 말고 공의 힘을 죽인다. 늦으면 길어진다.',
   },
   push: {
-    name: '보스커트', at: 0.8, target: [-0.3, -1.12], clear: 0.07, swing: [3.2, -22, 0], len: ['short', 'long'],
+    name: '보스커트', hand: 'B', at: 0.8, target: [-0.3, -1.12], clear: 0.07, swing: [3.2, -22, 0], len: ['short', 'long'],
     what: '라켓을 열고 공 아래쪽을 앞으로 깎아, 하회전을 실어 길게 보낸다.',
     key: '깊게 보내야 한다. 어중간하게 길면 바로 드라이브를 맞는다.',
   },
   sidepush: {
-    name: '횡보스커트', at: 0.8, target: [-0.45, -1.05], clear: 0.07, swing: [4.4, -10, 60], follow: true, len: ['short'],
+    name: '횡보스커트', hand: 'B', at: 0.8, target: [-0.45, -1.05], clear: 0.07, swing: [4.4, -10, 60], follow: true, len: ['short'],
     what: '공 아래를 옆으로 쓸듯이 깎아, 횡회전을 섞어 바깥으로 휘게 한다.',
     key: '보스커트와 준비 동작이 같아 상대가 늦게 알아챈다.',
   },
   half: {
-    name: '하프발리', at: 0.26, target: [0.35, -0.95], clear: 0.07, swing: [1.6, 12, 0], len: ['short', 'long'],
+    name: '하프발리', hand: 'B', at: 0.26, target: [0.35, -0.95], clear: 0.07, swing: [1.6, 12, 0], len: ['short', 'long'],
     what: '튀어 오르는 순간 바로 대어, 상대가 준비하기 전에 돌려준다.',
     key: '타이밍이 전부다. 스윙은 거의 없이 면만 만든다.',
   },
   flick: {
-    name: '플릭', at: 1, target: [0.4, -1.08], clear: 0.07, swing: [5, 38, 0], len: ['short'],
+    name: '플릭', hand: 'F', at: 1, target: [0.4, -1.08], clear: 0.07, swing: [5, 38, 0], len: ['short'],
     what: '테이블 위 정점에서 손목으로 공을 들어 올리며 앞으로 때린다.',
     key: '하회전이 강할수록 앞보다 위로 더 긁는다.',
   },
   chiquita: {
-    name: '치키타', at: 0.95, target: [-0.4, -1.05], clear: 0.09, swing: [6.5, 38, 48], len: ['short'],
+    name: '치키타', hand: 'B', at: 0.95, target: [0.4, -1.05], clear: 0.09, swing: [6.5, 38, -48], len: ['short'],
     what: '백핸드로 공 옆면을 감아, 상회전과 횡회전을 함께 건다.',
     key: '공 뒤가 아니라 옆을 문지르면 상대 회전의 영향이 줄어든다.',
   },
   block: {
-    name: '블록', at: 0.6, target: [-0.2, -0.95], clear: 0.08, swing: [0.6, 0, 0], len: ['long'],
+    name: '블록', hand: 'B', at: 0.6, target: [-0.2, -0.95], clear: 0.08, swing: [0.6, 0, 0], len: ['long'],
     what: '스윙 없이 면을 맞춰, 공의 힘으로 돌려보낸다.',
     key: '상회전이 셀수록 라켓을 더 덮는다.',
   },
   loop: {
-    name: '루프드라이브', at: 1.35, target: [-0.3, -1.05], clear: 0.2, swing: [8.5, 62, 0], len: ['long'],
+    name: '루프드라이브', hand: 'F', at: 1.35, target: [-0.3, -1.05], clear: 0.2, swing: [8.5, 62, 12], len: ['long'],
     what: '공을 아래에서 위로 얇게 끌어 올려, 느리지만 상회전이 아주 많은 공을 보낸다.',
     key: '하회전 공을 드라이브할 때의 기본. 때리지 말고 긁는다.',
   },
   drive: {
-    name: '드라이브', at: 1.1, target: [-0.3, -1.1], clear: 0.1, swing: [9, 32, 0], len: ['long'],
+    name: '드라이브', hand: 'F', at: 1.1, target: [-0.3, -1.1], clear: 0.1, swing: [9, 32, 12], len: ['long'],
     what: '앞으로 치면서 상회전을 걸어, 빠르고 테이블에서 뻗는 공을 보낸다.',
     key: '회전이 적거나 상회전인 긴 공에 가장 좋다.',
   },
@@ -188,8 +192,8 @@ export const LAB = {
   top: { name: '상회전', axis: [1, 0, 0] },
   none: { name: '무회전', axis: [0, 0, 0] },
   back: { name: '하회전', axis: [-1, 0, 0] },
-  side: { name: '횡회전', axis: [0, 1, 0] },
-  drill: { name: '드릴회전', axis: [0, 0, -1] },
+  side: { name: '횡회전', axis: [0, -1, 0] },
+  drill: { name: '드릴회전', axis: [0, 0, 1] },
 };
 export function lab(surface, kind, rpm) {
   const w = scale(LAB[kind].axis, rpm * RPM);

@@ -31,10 +31,11 @@ h2{font-size:17px;margin:20px 0 8px}
 .foot{margin-top:28px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .box{background:var(--deep);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.box h2{display:flex;justify-content:space-between;align-items:center;margin:0;padding:0 8px;height:30px;font-size:15px;background:#5a1a2a}
+.box h2{display:flex;gap:6px;align-items:center;margin:0;padding:0 8px;height:30px;font-size:15px;background:#5a1a2a}
 .box small{font-weight:400;font-size:13px;color:var(--soft)}
 .box button{min-height:36px;padding:0 8px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;line-height:1.2;text-align:left}
 .box :focus-visible{outline-offset:-3px}
+.end{margin-left:auto}
 .list button{display:flex;align-items:center;width:100%}
 .seg{display:flex}.seg button{flex:1;text-align:center}.seg button+button{border-left:1px solid var(--line)}
 .list .bar{margin-left:auto;width:32%;flex:none}

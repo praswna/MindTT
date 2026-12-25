@@ -62,7 +62,8 @@ export function createScene(canvas, labelBox, onPick) {
   // 라켓: 로컬 +z 가 타구면
   const racket = new THREE.Group();
   const disc = (h, z, m) => { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.077, h, 40), m); d.rotation.x = Math.PI / 2; d.position.z = z; d.castShadow = true; racket.add(d); };
-  disc(0.007, 0, mat('#d9ab6d')); disc(0.004, 0.0055, mat('#16171a')); disc(0.004, -0.0055, mat('#d8232f'));
+  disc(0.007, 0, mat('#d9ab6d')); const rubber = [mat('#16171a'), mat('#d8232f')];
+  disc(0.004, 0.0055, rubber[0]); disc(0.004, -0.0055, rubber[1]);
   const grip = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.11, 0.022), mat('#a8713a'));
   grip.position.y = -0.12; racket.add(grip); scene.add(racket);
 
@@ -133,10 +134,11 @@ export function createScene(canvas, labelBox, onPick) {
     cam.aspect = w / h; cam.updateProjectionMatrix(); setView(view);
   }).observe(canvas);
 
-  function setRacket(p, n, visible) {
+  function setRacket(p, n, hand, visible) {
     racket.visible = visible;
     if (!visible) return;
-    const z = V(n), up = V([-0.72, 0.1, -0.68]); // 손잡이는 내 오른쪽 몸 쪽
+    const z = V(n), up = V([hand === 'F' ? 0.72 : -0.72, 0.1, -0.68]); // 라켓 끝: 오른손 포핸드는 오른쪽, 백핸드는 왼쪽
+    rubber[0].color.set(hand === 'F' ? '#d8232f' : '#16171a'); rubber[1].color.set(hand === 'F' ? '#16171a' : '#d8232f');
     const y = up.sub(z.clone().multiplyScalar(up.dot(z))).normalize();
     racket.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
     racket.position.copy(V(p)).addScaledVector(z, -(R * BALL + 0.008));

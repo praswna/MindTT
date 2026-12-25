@@ -18,6 +18,12 @@ for (const length of ['short', 'long']) for (const id in SERVES) {
     if (k === 'stop') assert(r.short, `${id} 스톱은 두 번 튀어야 한다`);
   }
 }
+// 서로 오른손: 횡회전 서브는 내 왼쪽으로 휘고, 라켓에 대면 오른쪽으로 튄다
+const side = serve('sideback', 'long');
+assert(side.pts[0].p[0] > 0 && side.pts[0].w[1] < 0, '상대 백핸드 코너에서 넣는 일반 횡회전');
+assert(Q('side')[0] > 1, '횡회전은 내 오른쪽으로 튄다');
+assert(lab('table', 'side', 3000).out.pts.at(-1).p[0] < 0, '횡회전은 내 왼쪽으로 휜다');
+assert(receive('back', 'short', 'chiquita').swing[0] > 0, '오른손 백핸드 치키타는 왼쪽에서 오른쪽으로 감는다');
 const w = (k) => margin('back', 'short', k).reduce((a, b) => a + b);
 assert(w('push') > w('flick'), '짧은 하회전: 보스커트가 플릭보다 안전');
 assert(!receive('back', 'short', 'push', { read: 'top' }).result.ok, '하회전을 상회전으로 읽으면 실패');
