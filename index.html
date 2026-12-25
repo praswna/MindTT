@@ -33,12 +33,15 @@
   </section>
   <section id="panel">
     <div id="p-receive">
-      <h2>오는 공</h2>
-      <div class="chips" id="lengths" role="group" aria-label="길이"></div>
-      <div class="chips" id="serves" role="group" aria-label="구질"></div>
-      <h2>내 리시브</h2>
-      <p class="hint">막대는 라켓 각도가 틀려도 되는 폭입니다. 길수록 안전합니다.</p>
-      <div id="strokes" role="group" aria-label="리시브 기술"></div>
+      <div class="pair">
+        <section class="box"><h2>서브</h2>
+          <div class="seg" id="lengths" role="group" aria-label="서브 길이"></div>
+          <div class="list" id="serves" role="group" aria-label="서브 구질"></div>
+        </section>
+        <section class="box"><h2>리시브 <small>각도 여유</small></h2>
+          <div class="list" id="strokes" role="group" aria-label="리시브 기술"></div>
+        </section>
+      </div>
       <div id="result" aria-live="polite"></div>
       <h2>일부러 틀려 보기</h2>
       <label for="read">내가 읽은 회전</label>
@@ -49,15 +52,19 @@
       <button id="reset">제대로 치기로 되돌리기</button>
     </div>
     <div id="p-lab" hidden>
-      <h2>어디에 튈까</h2>
-      <div class="chips" id="surfaces" role="group" aria-label="닿는 면"></div>
-      <h2>회전</h2>
-      <div class="chips" id="kinds" role="group" aria-label="회전 종류"></div>
-      <label for="rpm">회전량 <output id="rpm-out"></output></label>
-      <input id="rpm" type="range" min="500" max="6000" step="100" value="3000">
+      <div class="pair">
+        <section class="box"><h2>닿는 면</h2>
+          <div class="list" id="surfaces" role="group" aria-label="닿는 면"></div>
+          <div class="in"><label for="rpm">회전량 <output id="rpm-out"></output></label>
+          <input id="rpm" type="range" min="500" max="6000" step="100" value="3000"></div>
+        </section>
+        <section class="box"><h2>회전</h2>
+          <div class="list" id="kinds" role="group" aria-label="회전 종류"></div>
+        </section>
+      </div>
       <div id="lab-text" aria-live="polite"></div>
     </div>
-    <p class="hint foot">중력, 공기저항, 마그누스 힘, 마찰로 계산한 근사 모델입니다. 공은 1.6배 크게, 회전은 실제보다 느리게 그렸습니다.</p>
+    <p class="hint foot">리시브 막대가 길수록 라켓 각도가 조금 틀려도 들어갑니다. 중력, 공기저항, 마그누스 힘, 마찰로 계산한 근사 모델입니다. 공은 1.6배 크게, 회전은 실제보다 느리게 그렸습니다.</p>
   </section>
 </main>
 <script type="module" src="./src/main.js"></script>

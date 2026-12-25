@@ -161,11 +161,12 @@ export function createScene(canvas, labelBox, onPick) {
     const [w, h] = size;
     gl.setScissorTest(false); gl.setViewport(0, 0, w, h); gl.clear(); gl.render(scene, cam);
     icam.position.copy(cam.position).sub(orbit.target).setLength(7.2); icam.up.copy(cam.up); icam.lookAt(0, 0, 0);
-    gl.setViewport(w - 128, h - 122, 112, 112); gl.setScissor(w - 128, h - 122, 112, 112); gl.setScissorTest(true);
+    const k = w < 600 ? 74 : 112, ix = w - 72 - k / 2, iy = h - k - (w < 600 ? 2 : 10); // 확대한 공의 크기와 자리
+    gl.setViewport(ix, iy, k, k); gl.setScissor(ix, iy, k, k); gl.setScissorTest(true);
     gl.clearDepth(); gl.render(inset, icam);
 
     const put = labels.map((l) => { tmp.copy(l.p).project(cam); return { l, x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h }; }).sort((a, b) => a.y - b.y);
-    const done = [120, 142].map((y) => ({ x: w - 124, y, w: 124 })); // 회전 표시 자리는 비워 둔다
+    const done = (w < 600 ? [74, 92] : [120, 142]).map((y) => ({ x: w - 124, y, w: 124 })); // 회전 표시 자리는 비워 둔다
     for (const o of put) {
       let x = Math.min(Math.max(o.x + 8, 4), w - o.l.w - 4), y = Math.max(o.y - 26, 52);
       for (const d of done) if (Math.abs(d.y - y) < 23 && x < d.x + d.w + 3 && d.x < x + o.l.w + 3) y = d.y + 23;

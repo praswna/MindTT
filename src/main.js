@@ -3,8 +3,8 @@ import { SERVES, STROKES, LAB, receive, margin, describe, lab } from './model.js
 import { add, scale } from './physics.js';
 
 const $ = (id) => document.getElementById(id);
-const LENGTHS = { short: '짧은 공', long: '긴 공' };
-const SURFACES = { table: '테이블에 튈 때', racket: '세운 라켓에 댔을 때' };
+const LENGTHS = { short: '짧게', long: '길게' };
+const SURFACES = { table: '테이블', racket: '세운 라켓' };
 const LAB_TEXT = {
   table: {
     top: ['앞으로 뻗는다', '바운드하면서 앞으로 밀려 나간다. 생각보다 빨리 오니 라켓을 덮고 일찍 맞힌다.'],
@@ -41,7 +41,7 @@ function drawStrokes() {
   $('strokes').innerHTML = available().map((k) => {
     const m = S.fits?.[k], w = m && m[0] + m[1];
     const word = !m ? '계산 중' : !w ? '무리' : w >= 16 ? '안전' : w >= 8 ? '보통' : '까다로움';
-    return `<button data-k="${k}" aria-pressed="${k === S.stroke}"><span>${STROKES[k].name}</span><span class="bar"><i style="width:${m ? (w / 30) * 100 : 0}%"></i></span><span class="fit">${word}</span></button>`;
+    return `<button data-k="${k}" aria-pressed="${k === S.stroke}"><span>${STROKES[k].name}</span><span class="bar" role="img" aria-label="각도 여유 ${word}"><i style="width:${m ? (w / 30) * 100 : 0}%"></i></span></button>`;
   }).join('');
 }
 

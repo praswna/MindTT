@@ -7,16 +7,16 @@ button,select,input{font:inherit;color:inherit}
 button,select{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:0 14px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;height:60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 8px 4px 12px;height:48px}
 h1{font-size:20px;line-height:1.1;margin:0}
-nav{display:flex;gap:6px;flex:none}
-#stage{position:sticky;top:0;height:54vh;height:54dvh;min-height:330px;background:#4a1220;overflow:hidden;z-index:2}
+nav{display:flex;gap:4px;flex:none}nav button{min-height:40px;padding:0 10px}
+#stage{position:sticky;top:0;height:50vh;height:50dvh;min-height:310px;background:#4a1220;overflow:hidden;z-index:2}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #loading{position:absolute;inset:40% 16px auto;text-align:center;margin:0}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels button{position:absolute;left:0;top:0;min-height:0;padding:1px 8px;font-size:13px;line-height:20px;border:0;border-radius:4px;background:#2a0811d9;pointer-events:auto;white-space:nowrap}
 #labels button[aria-pressed=true]{background:var(--ink)}
-#spinbox{position:absolute;right:12px;top:122px;width:120px;text-align:center;font-size:14px;line-height:1.35;pointer-events:none;text-shadow:0 1px 4px #000a}
+#spinbox{position:absolute;right:12px;top:120px;width:120px;text-align:center;font-size:14px;line-height:1.35;pointer-events:none;text-shadow:0 1px 4px #000a}
 #spinbox b,#spinbox span{display:block}
 #views{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:4px;right:140px}
 #views button{min-height:36px;padding:0 10px;font-size:14px;background:#2a0811b3}
@@ -24,19 +24,25 @@ nav{display:flex;gap:6px;flex:none}
 #player{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#2a0811cc}
 #player button{flex:none;width:74px;padding:0}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ball);background:transparent}
-#panel{padding:8px 16px 40px}
+#panel{padding:8px 8px 40px}
 h2{font-size:17px;margin:20px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .dot{box-shadow:0 0 0 1px #0006;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
 .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
 .foot{margin-top:28px}
-#strokes button{display:grid;grid-template-columns:7em minmax(0,1fr) 5.4em;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px}
-#strokes button[aria-pressed=true]{border-radius:8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.box{background:var(--deep);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.box h2{display:flex;justify-content:space-between;align-items:center;margin:0;padding:0 8px;height:30px;font-size:15px;background:#5a1a2a}
+.box small{font-weight:400;font-size:13px;color:var(--soft)}
+.box button{min-height:36px;padding:0 8px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;line-height:1.2;text-align:left}
+.box :focus-visible{outline-offset:-3px}
+.list button{display:flex;align-items:center;width:100%}
+.seg{display:flex}.seg button{flex:1;text-align:center}.seg button+button{border-left:1px solid var(--line)}
+.list .bar{margin-left:auto;width:32%;flex:none}
+.in{padding:0 8px;border-top:1px solid var(--line)}.in label{margin-top:6px;font-size:15px}
 .bar{height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden}
 [aria-pressed=true] .bar{background:#0002}
 .bar i{display:block;height:100%;background:var(--ball)}
-.fit{font-size:14px;text-align:right}
-#result,#lab-text{background:var(--deep);border-radius:12px;padding:16px;margin-top:16px}
+#result,#lab-text{background:var(--deep);border-radius:8px;padding:12px;margin-top:8px}
 #result h3,#lab-text h3{margin:0;font-size:22px;line-height:1.25}
 #result .bad{color:var(--ball)}
 #result p,#lab-text p{margin:8px 0 0}
@@ -46,11 +52,12 @@ label{display:block;margin-top:12px}output{font-weight:700;margin-left:6px}
 select{width:100%;background:var(--deep)}
 .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-6px}
 #reset{margin-top:14px;width:100%}
+@media(max-width:599px){#spinbox{top:74px;font-size:13px;line-height:1.25}#views{left:6px;top:6px}#views button{min-height:32px;padding:0 8px}#player{padding:2px 8px}#player button{min-height:36px;width:66px;font-size:14px}#scrub{height:36px}}
 @media(max-width:380px){header button{padding:0 9px}h1{font-size:17px}}
 @media(min-width:860px){
  body{overflow:hidden}
- main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100% - 60px)}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100% - 48px)}
  #stage{position:relative;height:100%}
- #panel{overflow-y:auto;padding:0 24px 32px}
+ #panel{overflow-y:auto;padding:8px 12px 32px}
  h1{font-size:24px}
 }
