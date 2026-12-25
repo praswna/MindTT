@@ -1,13 +1,66 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MindTT</title>
-  <style>* { margin:0; padding:0; box-sizing:border-box; } body { background:#0f172a; }</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탁구 회전 실험실</title>
+<meta name="claude:search" content="탁구 리시브와 회전을 배우는 3D 시뮬레이션 목업. 오는 공의 구질과 길이를 고르고 스톱, 보스커트, 플릭, 치키타, 하프발리 등을 선택하면 공의 궤적과 회전을 3D 탁구대 위에서 보여 준다. 라켓 각도를 바꾸거나 회전을 잘못 읽은 경우도 비교한다. Table tennis spin and receive simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+<header>
+  <h1>탁구 회전 실험실</h1>
+  <nav aria-label="화면">
+    <button id="tab-receive" data-tab="receive">리시브</button>
+    <button id="tab-lab" data-tab="lab">튀는 방향</button>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D 탁구대">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <p id="loading">3D 탁구대를 준비하고 있습니다…</p>
+    <div id="spinbox"><b id="spin-name"></b><span id="spin-rpm"></span></div>
+    <div id="views" role="group" aria-label="보는 위치">
+      <button data-view="free">비스듬히</button><button data-view="me">내 눈</button><button data-view="side">옆</button><button data-view="top">위</button>
+    </div>
+    <div id="player">
+      <button id="play" aria-label="재생 또는 멈춤">멈춤</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="시간">
+      <button id="speed" aria-label="재생 속도">느리게</button>
+    </div>
+  </section>
+  <section id="panel">
+    <div id="p-receive">
+      <h2>오는 공</h2>
+      <div class="chips" id="lengths" role="group" aria-label="길이"></div>
+      <div class="chips" id="serves" role="group" aria-label="구질"></div>
+      <h2>내 리시브</h2>
+      <p class="hint">막대는 라켓 각도가 틀려도 되는 폭입니다. 길수록 안전합니다.</p>
+      <div id="strokes" role="group" aria-label="리시브 기술"></div>
+      <div id="result" aria-live="polite"></div>
+      <h2>일부러 틀려 보기</h2>
+      <label for="read">내가 읽은 회전</label>
+      <select id="read"></select>
+      <label for="tilt">라켓 각도 <output id="tilt-out"></output></label>
+      <input id="tilt" type="range" min="-20" max="20" step="1" value="0">
+      <div class="ends"><span>더 덮기</span><span>더 열기</span></div>
+      <button id="reset">제대로 치기로 되돌리기</button>
+    </div>
+    <div id="p-lab" hidden>
+      <h2>어디에 튈까</h2>
+      <div class="chips" id="surfaces" role="group" aria-label="닿는 면"></div>
+      <h2>회전</h2>
+      <div class="chips" id="kinds" role="group" aria-label="회전 종류"></div>
+      <label for="rpm">회전량 <output id="rpm-out"></output></label>
+      <input id="rpm" type="range" min="500" max="6000" step="100" value="3000">
+      <div id="lab-text" aria-live="polite"></div>
+    </div>
+    <p class="hint foot">중력, 공기저항, 마그누스 힘, 마찰로 계산한 근사 모델입니다. 공은 1.6배 크게, 회전은 실제보다 느리게 그렸습니다.</p>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
